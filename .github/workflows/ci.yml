@@ -108,6 +108,9 @@ jobs:
       - name: Install geckodriver for system specs
         uses: browser-actions/setup-geckodriver@eb8b0670366f719ca31703766a8cb7e3ea2c56ed
 
+      - name: Install libvips for avatar variants
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libvips42
+
       - name: Checkout code
         uses: actions/checkout@v6
 
