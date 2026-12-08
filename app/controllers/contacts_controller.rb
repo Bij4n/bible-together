@@ -1,10 +1,11 @@
 class ContactsController < ApplicationController
   # A bot submission is what hard-bounced the notification address and
   # got it onto Resend's suppression list, which killed the whole channel
-  # silently. Two cheap gates guard the form: the honeypot below, and a
-  # per-IP cap here. The limiter counts against the controller cache
-  # store — Solid Cache in production, so the count is shared across web
-  # processes rather than per-Puma-worker.
+  # silently. Three cheap gates guard the form: the honeypot and the time
+  # trap below (bots in December 2026 left the honeypot empty but posted
+  # faster than any person), and a per-IP cap here. The limiter counts
+  # against the controller cache store — Solid Cache in production, so
+  # the count is shared across web processes rather than per-Puma-worker.
   rate_limit to: 5, within: 1.hour, only: :create, with: :contact_rate_limited
 
   def new
@@ -12,7 +13,17 @@ class ContactsController < ApplicationController
   end
 
   def create
-    return drop_as_spam if params[:website].present?
+    return drop_as_spam("honeypot") if params[:website].present?
+
+    case Contact::FormTimer.check(params[:form_started])
+    when :invalid then return drop_as_spam("no timestamp")
+    when :too_fast then return drop_as_spam("too fast")
+    when :stale then return ask_to_send_again
+    end
+
+    # Passed the trap. If the form comes back with errors, its clock keeps
+    # running from the first visit, so a quick fix isn't taken for a bot.
+    @form_started = params[:form_started]
 
     @contact = ContactMessage.new(contact_params)
 
@@ -31,19 +42,31 @@ class ContactsController < ApplicationController
     params.require(:contact_message).permit(:name, :email, :message)
   end
 
-  # Honeypot-tripped submissions get the same response a human gets —
-  # nothing written, nothing sent. An obvious rejection would just teach
-  # the bot to retry with the field cleared.
-  def drop_as_spam
+  # Spam (the honeypot or the time trap) gets the same response a human
+  # gets — nothing written, nothing sent. An obvious rejection would just
+  # teach the bot what to change. The log line carries the reason only,
+  # never what was submitted, so the effect can be counted.
+  def drop_as_spam(reason)
+    Rails.logger.info("contact form dropped as spam: #{reason}")
     redirect_to contact_path, notice: t("contact.success")
   end
 
   # Re-renders the form rather than a bare 429 so a real person who hit
   # the cap sees an explanation and keeps what they typed.
   def contact_rate_limited
+    rerender_with_alert t("contact.rate_limited"), status: :too_many_requests
+  end
+
+  # A form open for over a day is a person with an old tab, not a bot:
+  # keep what they typed, give the form a fresh timestamp, ask again.
+  def ask_to_send_again
+    rerender_with_alert t("contact.stale"), status: :unprocessable_content
+  end
+
+  def rerender_with_alert(message, status:)
     @contact = ContactMessage.new(params.fetch(:contact_message, {}).permit(:name, :email, :message))
-    flash.now[:alert] = t("contact.rate_limited")
-    render :new, status: :too_many_requests
+    flash.now[:alert] = message
+    render :new, status: status
   end
 
   # Notification only — the row above is what we actually keep. Enqueue
