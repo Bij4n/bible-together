@@ -24,6 +24,8 @@
       <label for="website">Leave this field empty</label>
       <input type="text" name="website" id="website" tabindex="-1" autocomplete="off">
     </div>
+    <%# Time trap — when this form was shown, signed. See Contact::FormTimer. %>
+    <%= hidden_field_tag :form_started, Contact::FormTimer.issue, id: nil %>
 
     <div class="space-y-1.5">
       <%= f.label :name, t("contact.name_label"), class: label_classes %>
