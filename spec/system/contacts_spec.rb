@@ -28,12 +28,33 @@ RSpec.describe "Public contact flow", type: :system do
     expect(page).to have_css('input[name="website"][tabindex="-1"]', visible: :all)
   end
 
+  # The time trap: a hidden, signed note of when the form was shown. A
+  # submission that comes back faster than a person could type is
+  # dropped quietly, with the same thanks a person gets.
+  it "carries the time trap's hidden timestamp" do
+    visit "/contact"
+
+    expect(page).to have_css('input[type="hidden"][name="form_started"]', visible: :all)
+  end
+
+  it "drops a submission sent back faster than a person could type" do
+    visit "/contact"
+
+    fill_in I18n.t("contact.email_label"), with: "bot@example.com"
+    fill_in I18n.t("contact.message_label"), with: "Buy now."
+    click_on I18n.t("contact.submit")
+
+    expect(page).to have_content(I18n.t("contact.success"))
+    expect(ContactMessage.count).to eq(0)
+  end
+
   it "persists the submission and confirms it to the visitor" do
     visit "/contact"
 
     fill_in I18n.t("contact.name_label"), with: "Ruth"
     fill_in I18n.t("contact.email_label"), with: "ruth@example.com"
     fill_in I18n.t("contact.message_label"), with: "A question about a verse."
+    travel 5.seconds
     click_on I18n.t("contact.submit")
 
     expect(page).to have_current_path("/contact")
@@ -49,6 +70,7 @@ RSpec.describe "Public contact flow", type: :system do
     visit "/contact"
 
     fill_in I18n.t("contact.email_label"), with: "ruth@example.com"
+    travel 5.seconds
     click_on I18n.t("contact.submit")
 
     expect(page).to have_content(I18n.t("contact.error"))
