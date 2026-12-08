@@ -115,6 +115,19 @@ RSpec.describe "Contacts", type: :request do
         expect(token).to be_present
         expect(Contact::FormTimer.check(token, now: 4.seconds.from_now)).to eq(:ok)
       end
+
+      # The clock runs from when the form was first shown. A person who
+      # gets an error, pastes their email and presses Enter straight away
+      # must not be taken for a bot.
+      it "keeps the first timestamp when the form comes back with errors" do
+        post "/contact", params: valid_params.deep_merge(contact_message: { email: "" })
+        expect(response).to have_http_status(:unprocessable_content)
+        token = response.body[/name="form_started"[^>]*value="([^"]+)"/, 1]
+
+        expect {
+          post "/contact", params: valid_params.merge(form_started: token)
+        }.to change(ContactMessage, :count).by(1)
+      end
     end
 
     # A bot submission is what hard-bounced the notification address and
