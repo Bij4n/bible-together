@@ -21,6 +21,10 @@ class ContactsController < ApplicationController
     when :stale then return ask_to_send_again
     end
 
+    # Passed the trap. If the form comes back with errors, its clock keeps
+    # running from the first visit, so a quick fix isn't taken for a bot.
+    @form_started = params[:form_started]
+
     @contact = ContactMessage.new(contact_params)
 
     if @contact.save
