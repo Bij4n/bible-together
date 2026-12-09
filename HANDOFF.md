@@ -1,6 +1,6 @@
 # HANDOFF.md
 
-> Read this first when picking up the project in a fresh Claude session.
+> Read this first when picking up the project.
 > Goal: orient in under 60 seconds, then go to the right doc for depth.
 
 ---
@@ -103,11 +103,11 @@ The project is now focused on the words, parables and encounters of Jesus. All s
 
 ## Open questions / where the user needs to weigh in
 
-These are the things sitting on the user's desk, not Claude's. Don't pick them blind.
+These are the things sitting on the owner's desk. Don't pick them blind.
 
 - **Legal pages** — `/terms` and `/privacy` **shipped** (`LegalController`, live and serving 200, copy in both locales). Only `/acceptable-use` is still open: unrouted, no view. Needs a jurisdiction decision + drafted copy from the owner. Note there are **no request specs for `LegalController`** — a coverage gap worth closing when the third page lands.
 - **Groups / studies deep-dive** — owner wants a full pass on how groups work: highlighting, notes, sharing, settings, and administrator workflows. Studies gained a focus and reading lists in October 2026; the audit itself is still open.
-- **Language-switcher placement** — the account menu still carries locale + auth. Two options exist; owner picks. Audit detail saved at `~/.claude/plans/what-do-you-need-enumerated-ember.md`.
+- **Language-switcher placement** — the EN/ES switcher has been in the footer since the June rebuild. Open question: do Spanish-speaking members on phones need it in the header too? Owner picks.
 - **Pencil-bridge polish** (Sprint 16.5 PR E) — transition between toolbar dismiss and note-panel reveal. No UX spec locked: slide animation? auto-focus scroll? back-arrow to reopen toolbar? Owner decides the gesture before building.
 - **Donation rotation UX redesign** — current behavior forces a rotation on every "Add address." Backlogged design call: `Add` creates inactive, separate `Activate` action promotes. Low urgency; current behaviour works.
 - **Issue triage process** — now that the repo is public, how fast and by what criteria does the owner respond to incoming GitHub issues? No tooling needed; just a mental model to have.
