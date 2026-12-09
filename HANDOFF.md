@@ -1,6 +1,6 @@
 # HANDOFF.md
 
-> Read this first when picking up the project in a fresh Claude session.
+> Read this first when picking up the project.
 > Goal: orient in under 60 seconds, then go to the right doc for depth.
 
 ---
@@ -9,8 +9,28 @@
 
 - **Production:** [bible-together.org](https://bible-together.org), live since 2026-04-21, on Render. `main` auto-deploys.
 - **Repo:** Public on GitHub as [Bij4n/bible-together](https://github.com/Bij4n/bible-together) (MIT). Local checkout: `~/projects/bible-together`.
-- **Branch:** `main` — all work through PR #205 merged and live (2026-10-11). #206 (study form tidy-up) and the docs refresh were open at the end of that session.
+- **Branch:** `main`. Everything through PR #210 is merged and live (2026-12-08). No pull requests are open.
+- **Ruby 3.4.13, Rails 8.1.4.1** since 2026-12-08. A machine that still pins 3.4.9 in `~/.tool-versions` needs 3.4.13 installed and selected for this project.
 - **Design source of truth:** `DESIGN.md` (v3). Rationale + sprint breakdown: `REDESIGN.md` (R1–R9 shipped on `main`).
+
+### Shipped 2026-12-08: security, mail and spam
+
+- **Security updates (#210).** Advisories published after 2026-10-11 turned `scan_ruby` red on every branch, `main` included:
+  - Rails, Rack, Puma, websocket-driver, Nokogiri, Loofah and others go to patch or minor releases. Rails is now 8.1.4.1.
+  - `image_processing` 2.x. It no longer pulls in a processor, so `ruby-vips` is named in the Gemfile with `require: false`, which keeps libvips from loading at boot.
+  - brakeman 8.1.1.
+  - Ruby 3.4.13.
+  - Avatars now have a spec (`spec/models/user_avatar_spec.rb`), and CI installs `libvips42` to run it.
+- **The Resend webhook is live (#208).** `resend.webhook_secret` is in credentials, and the endpoint is registered in Resend. A test send to `bounced@resend.dev` came back as `email.bounced`, was recorded as a `MailEvent` and answered 200. Nothing alerts on failures yet.
+- **Contact-form time trap (#209).** Every email the site sent from 1 to 8 December was contact-form spam that got past the honeypot.
+  - The form now carries a signed timestamp (`Contact::FormTimer`).
+  - A submission without one, or one sent back in under 3 seconds, gets the usual thanks, and nothing is saved or sent. It's logged as `contact form dropped as spam: <reason>`.
+  - A form that comes back with errors keeps its first timestamp.
+  - Two more spam fixes are queued below.
+- **Decided, not built yet:**
+  - Profile photo uploads go off for launch. Production stores uploads on local disk, and the web service has no persistent disk, so photos are lost on every deploy.
+  - The donate button is relabelled "Buy me a coffee". Donations stay in Bitcoin. Under the button: "This platform is run by a single developer who loves Jesus."
+  - The "non-profit" wording goes.
 
 ### Shipped 2026-10-10 → 2026-10-11 — Highlighted in Red
 
@@ -25,7 +45,7 @@ The project is now focused on the words, parables and encounters of Jesus. All s
 - **Explanations:** a passage in `config/passages.yml` can carry `explained:` (same chapter, after the telling); the page shows it under the telling. Set for the Sower and the Wheat and the Weeds.
 - **Also in this cluster:** the brakeman/mail/rubyzip bump, the `/studies#join` anchor, the community-layer fix for notes on phrase-level highlights, the About page rewrite and the *Donate to the Mission* heading.
 - **Watch for:** `bin/brakeman` runs with `--ensure-latest`, so `scan_ruby` fails on every branch the day a new brakeman is released; bump brakeman first. `spec/system/public_bible_spec.rb:54` failed once in CI and passed on re-run.
-- **Merging:** in the session that built this, `gh pr merge` was blocked by the session's permission settings, so the owner merged every PR by hand.
+- **Merging:** in the session that built this, `gh pr merge` was blocked by the session's permission settings, so the owner merged every PR by hand. On 2026-12-08, with the owner's go-ahead in the session, merges went through one at a time, and each Render deploy was checked before the next.
 
 ### Shipped 2026-08-06 — contact form data loss + security bump
 
@@ -33,7 +53,7 @@ The project is now focused on the words, parables and encounters of Jesus. All s
 - **Inbound mail moved Proton → Google Workspace** on the apex. The Resend `send.` subdomain was untouched, which is why outbound never broke.
 - **Nine gems bumped for open advisories** (PR #171), including a high-severity `websocket-driver` DoS. `scan_ruby` was failing for `bundler-audit`, not Brakeman. **`bin/bundler-audit` now passes `--update`** (PR #174) — CI clones the advisory database fresh every run, so a stale local copy used to report clean while CI failed on the same lockfile.
 - **Docs corrected** (PR #173) — mail topology, legal-page status, test count, and the local Xvfb footguns.
-- **Resend failure webhook** — `POST /webhooks/resend` records bounces, complaints, failures, suppressions, and suppression-list changes as `MailEvent` rows. Svix signature verified in-house (no new gem). **Needs two setup steps before it does anything** — see the Resend webhook note in `PROJECT_OVERVIEW.md`. Recording only; no alerting yet, by design.
+- **Resend failure webhook** — `POST /webhooks/resend` records bounces, complaints, failures, suppressions, and suppression-list changes as `MailEvent` rows. Svix signature verified in-house (no new gem). Wired up and checked on 2026-12-08 (#208). Recording only; no alerting yet.
 
 ### Shipped earlier (2026-06-16 → 2026-06-17)
 
@@ -83,11 +103,11 @@ The project is now focused on the words, parables and encounters of Jesus. All s
 
 ## Open questions / where the user needs to weigh in
 
-These are the things sitting on the user's desk, not Claude's. Don't pick them blind.
+These are the things sitting on the owner's desk. Don't pick them blind.
 
 - **Legal pages** — `/terms` and `/privacy` **shipped** (`LegalController`, live and serving 200, copy in both locales). Only `/acceptable-use` is still open: unrouted, no view. Needs a jurisdiction decision + drafted copy from the owner. Note there are **no request specs for `LegalController`** — a coverage gap worth closing when the third page lands.
 - **Groups / studies deep-dive** — owner wants a full pass on how groups work: highlighting, notes, sharing, settings, and administrator workflows. Studies gained a focus and reading lists in October 2026; the audit itself is still open.
-- **Language-switcher placement** — the account menu still carries locale + auth. Two options exist; owner picks. Audit detail saved at `~/.claude/plans/what-do-you-need-enumerated-ember.md`.
+- **Language-switcher placement** — the EN/ES switcher has been in the footer since the June rebuild. Open question: do Spanish-speaking members on phones need it in the header too? Owner picks.
 - **Pencil-bridge polish** (Sprint 16.5 PR E) — transition between toolbar dismiss and note-panel reveal. No UX spec locked: slide animation? auto-focus scroll? back-arrow to reopen toolbar? Owner decides the gesture before building.
 - **Donation rotation UX redesign** — current behavior forces a rotation on every "Add address." Backlogged design call: `Add` creates inactive, separate `Activate` action promotes. Low urgency; current behaviour works.
 - **Issue triage process** — now that the repo is public, how fast and by what criteria does the owner respond to incoming GitHub issues? No tooling needed; just a mental model to have.
@@ -96,8 +116,22 @@ These are the things sitting on the user's desk, not Claude's. Don't pick them b
 
 ## Next session queue
 
-**Owner input needed first:**
-- **Finish wiring the Resend webhook (two steps, ~5 minutes).** Owner planned to do this on 2026-10-12. The code shipped in PR #175 but is **inert** until both are done, and returns 500 on every delivery in the meantime — deliberately, so a missing secret is loud. (1) Register `https://bible-together.org/webhooks/resend` in Resend → Webhooks, subscribed to `email.bounced`, `email.complained`, `email.failed`, `email.suppressed`, `email.delivery_delayed`, `suppression.added`, `suppression.removed`. (2) Put the generated `whsec_…` secret into credentials as `resend.webhook_secret`. Details in `PROJECT_OVERVIEW.md`.
+**Launch first (from 2026-12-08).** The goal is to onboard churches and young leaders who run studies. These come before anything below:
+- A full QA pass of the leader and member journeys, in English and Spanish, Firefox and WebKit, desktop and phone.
+- **Account deletion.** The privacy page promises deletion "from Settings", but Settings has no such option. Deleting a study's last owner raises an error, because `User` destroys `memberships` before `owned_groups`, and `Membership#refuse_destroy_of_last_owner` raises. Plan: hand a sole owner's studies to the next admin, or else the longest-standing member.
+- **Turn off profile photo uploads** (see above). Bring them back later on S3-compatible storage.
+- **Rate limits.**
+  - First trust Cloudflare's published IP ranges in `trusted_proxies`. Until then `request.remote_ip` is a Cloudflare edge address, so even the contact form's 5-an-hour limit counts Cloudflare, not visitors.
+  - Then add `rate_limit` on sign-up, sign-in, password reset and invitations.
+- **Stop logging contact messages.** Mailer job arguments are logged, so names, emails and messages appear in production logs.
+- **New members land on Genesis 1** after accepting an invitation (`group_invitations_controller.rb`), whatever the study reads. They should land on the study's own reading.
+- **A shareable join link**, and Discover returning a guest to the study after sign-in.
+- **A study-reading record** (one row per member, per study, per day) so active studies can be counted.
+- **Terms: minimum age and youth groups**, plus `/acceptable-use`.
+- **One alert channel** for app errors and email failures. There's no error reporting today.
+- **`allow_browser versions: :modern`** answered 207 requests with 406 in 30 days. Find out whether those are bots or people on older phones.
+
+**Owner input needed:**
 - **Pick the alert channel** for `MailEvent` failures. Recording works; nothing pushes. It can't be email — that's what breaks. Options: a second address on a different provider, or opening a GitHub issue via the API.
 - **Check study focus and a list study on the live site, signed in.** Both were walked through locally against the full data and in CI, but not on production, which needs an account. Settings → "What you study"; Start a study → "What this study reads".
 - **Review the softened About copy** (#198). The PR lists the three places the wording differs from the owner's notes.
@@ -116,7 +150,7 @@ These are the things sitting on the user's desk, not Claude's. Don't pick them b
 - **`/help` or FAQ** — usage guide. No clear demand yet; easy to add.
 - **Profile social layer polish** — liking and commenting on notes from profile pages.
 - **Remaining editorial surfaces** — forum thread show, notes show, admin pages, and Devise mailer HTML still carry pre-redesign card chrome.
-- **Open dependency PRs.** A dozen Dependabot PRs have been open since June–August; most went red only because of the `scan_ruby` problem fixed in #184 and need a rebase. `image_processing` 2.x and `thruster` failed `test` on their own and need a look.
+- **Open dependency PRs.** A dozen Dependabot PRs have been open since June–August. #210 covers most of them, `image_processing` 2.x included. Close the ones it made unnecessary, and check `thruster` on its own.
 
 ---
 
