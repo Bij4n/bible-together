@@ -273,6 +273,12 @@ Append-only. Each entry: date-ish, decision, rationale.
 
 - **2026-10-11 Study reading lists** — **A study can work through a list, and "where we are" is set by hand.** `groups.reading_list` names one of the curated lists or a theme (`parables`, `encounters`, `sayings`, `theme:<slug>`); `groups.current_passage` is the slug a manager last marked. It is deliberately not derived from activity the way the chapter-based "reading together" card is: a group meets weekly and one member reading ahead shouldn't move everyone. Choosing a list makes the study a Highlighted in Red study. A passage is read at `/studies/:id/passages/:slug` in the study's own reader, on that chapter's existing live-update stream.
 
+- **2026-12-08 Security, mail and spam** — **Patch advisories in their own PR and merge it first.** `scan_ruby` went red on every branch with no code change: new advisories in Rails, Rack, Puma, websocket-driver, image_processing and others, a Ruby advisory, and brakeman's `--ensure-latest`. #210 updated all of it, Ruby 3.4.13 included, and was merged and deployed before the PRs waiting behind it were rebased. Render built 3.4.13 from `.ruby-version` with no other change. `image_processing` 2.x needed `ruby-vips` named explicitly; it's `require: false` so libvips still loads only when a variant is made.
+- **2026-12-08** — **The Resend webhook is wired, and contact spam gets a time trap first.** The production logs showed every email that week was contact-form spam, and the honeypot caught none of it. A signed form timestamp (`Contact::FormTimer`) drops submissions that are missing it or sent back in under 3 seconds, with the same quiet thanks as the honeypot. A real visitor IP behind Cloudflare and unlogged mailer arguments are the next two fixes. The webhook was checked end to end with Resend's `bounced@resend.dev` test address.
+- **2026-12-08** — **Launch direction, set by the owner.** The goal is churches and young leaders running their studies here.
+  - Before onboarding: account deletion that hands a sole owner's studies on rather than deleting them; photo uploads off, since uploads on local disk are lost on every deploy; rate limits; a join link; landing new members on the study's own reading; a first-party study-reading record; a minimum age in the terms.
+  - Donations stay in Bitcoin, with the button playfully called "Buy me a coffee" and the line "This platform is run by a single developer who loves Jesus." The site no longer calls itself a non-profit.
+
 ---
 
 ## Retrospectives
