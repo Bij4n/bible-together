@@ -23,4 +23,20 @@ RSpec.describe "Legal pages", type: :request do
       end
     end
   end
+
+  describe "GET /terms" do
+    # One person runs the service as a non-profit project. The terms
+    # say so plainly and name no company.
+    it "says who runs the service, in both languages" do
+      get "/terms"
+      text = Nokogiri::HTML(response.body).at_css("article").text
+      expect(text).to include("It is a non-profit project run by one developer.")
+      expect(text).not_to include("LLC")
+
+      get "/terms", params: { locale: "es" }
+      text = Nokogiri::HTML(response.body).at_css("article").text
+      expect(text).to include("Es un proyecto sin fines de lucro de una sola persona.")
+      expect(text).not_to include("LLC")
+    end
+  end
 end
