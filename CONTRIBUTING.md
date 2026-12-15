@@ -25,7 +25,7 @@ bilingual coverage.
 ## What to skip (for now)
 
 - Large new features — open an issue and discuss before building. The roadmap
-  lives in `PLAN.md` and there's usually context behind why something isn't
+  lives in `ROADMAP.md` and there's usually context behind why something isn't
   built yet.
 - Abstractions for their own sake. Three similar lines of code is better than a
   premature helper.
@@ -148,8 +148,11 @@ To add a new public-domain translation:
 
 1. **Find a public-domain OSIS source.** Confirm the text is genuinely public
    domain. Use text-level markers (distinctive spellings, verse wording) to
-   confirm the edition — the RV1909 identification process in `PLAN.md` is a
-   worked example of this.
+   confirm the edition. The RV1909 source is a worked example: its file was
+   labelled only "Spanish Reina-Valera", so three markers (Genesis 1:1,
+   Psalm 23:1, John 3:16) were matched against a published 1909 sample to
+   rule out the 1865, 1960 and 1989 revisions. The comment above `rv1909`
+   in `config/bible_sources.yml` records them.
 
 2. **Add an entry to `config/bible_sources.yml`** with `sha256:` pinned to the
    file you verified. Document how you identified the edition in a comment.

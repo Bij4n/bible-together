@@ -168,7 +168,7 @@ The OSIS importer handles milestone-style (Haiola) and container-style
 - **Stimulus** — `app/javascript/controllers/`, one concern per file
 - **Embeddings** — `services/embedding-service/`, started via `bin/embedding`
 
-Roadmap and decision log: [`PLAN.md`](PLAN.md). Contributor workflow:
+Roadmap: [`ROADMAP.md`](ROADMAP.md). Contributor workflow:
 [`CONTRIBUTING.md`](CONTRIBUTING.md) (TDD, bilingual copy, system specs with UI
 changes).
 
