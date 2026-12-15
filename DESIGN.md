@@ -222,7 +222,7 @@ text-only.
 | Date | Decision | Rationale |
 |---|---|---|
 | Sprint 1 | Three-font system (Inter / Instrument Serif / JetBrains Mono) | Superseded 2026-06 |
-| Sprint 4 | Self-hosted fonts, no Google Fonts | CLAUDE.md constraint; still binding |
+| Sprint 4 | Self-hosted fonts, no Google Fonts | CONTRIBUTING.md rule; still binding |
 | Sprint 4 | data-theme dark mode | User preference wins over OS; unchanged |
 | Sprint 11 | Bottom-sheet pattern for mobile menus | Unchanged |
 | 2026-05-26 | DESIGN.md created from running code | Superseded by this rewrite |
