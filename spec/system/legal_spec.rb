@@ -18,9 +18,9 @@ RSpec.describe "Legal pages", type: :system do
       expect(page).to have_link("Privacy Policy", href: privacy_path)
     end
 
-    it "says the service is a non-profit project run by one person" do
+    it "says the service is run by one person" do
       visit terms_path
-      expect(page).to have_text("It is a non-profit project run by one developer.")
+      expect(page).to have_text("It is run by one developer.")
       expect(page).to have_text("Last updated: December 15, 2026")
     end
   end
